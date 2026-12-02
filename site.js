@@ -49,23 +49,15 @@ document.querySelectorAll('.compare').forEach((comparison) => {
 
 const form = document.querySelector('#quote-form');
 const summary = document.querySelector('#package-summary');
-const messageBox = document.querySelector('#message-box');
-const message = document.querySelector('#message');
 const status = document.querySelector('#status');
-const quoteSms = document.querySelector('#quote-sms');
-const quoteEmail = document.querySelector('#quote-email');
-const quoteRecipient = quoteEmail.dataset.recipient.trim();
-const emailEnabled = /^[^\s@?&#%]+@[^\s@?&#%]+\.[^\s@?&#%]+$/.test(quoteRecipient);
-quoteEmail.hidden = !emailEnabled;
-messageBox.classList.toggle('has-quote-email', emailEnabled);
-const sharePhotos = document.querySelector('#share-photos');
+const sendQuote = document.querySelector('#send-quote');
 const photoInput = document.querySelector('#quote-photos');
 const photoList = document.querySelector('#photo-list');
 const photoStatus = document.querySelector('#photo-status');
-const { customer, vehicle, condition, location: serviceLocation, interior, exterior, coating, notes } = form.elements;
+const { customer, vehicle, location: serviceLocation, interior, exterior, coating } = form.elements;
 const selectedPhotos = [];
-const textNumber = '+15038409825';
-const formattedNumber = '503-840-9825';
+const maxPhotoBytes = 3_000_000;
+let requestId;
 const maxPhotos = 4;
 
 const packageNames = {
@@ -94,21 +86,19 @@ function updateRequiredFields() {
   }
 }
 
-function clearPreparedMessage() {
-  messageBox.hidden = true;
-  message.value = '';
+function quoteChanged() {
+  requestId = undefined;
   status.textContent = '';
-  quoteSms.href = `sms:${textNumber}`;
-  quoteEmail.removeAttribute('href');
 }
 
 form.addEventListener('input', () => {
   updateSelection();
   updateRequiredFields();
-  clearPreparedMessage();
+  quoteChanged();
 });
 document.querySelectorAll('[data-interior], [data-coating]').forEach((link) => {
   link.addEventListener('click', () => {
+    if (sendQuote.disabled) return;
     if (link.dataset.coating) {
       coating.value = link.dataset.coating;
     } else {
@@ -116,7 +106,7 @@ document.querySelectorAll('[data-interior], [data-coating]').forEach((link) => {
       exterior.value = link.dataset.exterior;
     }
     updateSelection();
-    clearPreparedMessage();
+    quoteChanged();
     customer.focus({ preventScroll: true });
   });
 });
@@ -138,10 +128,11 @@ function renderPhotos(feedback = '') {
     remove.textContent = 'Remove';
     remove.setAttribute('aria-label', `Remove ${file.name}`);
     remove.addEventListener('click', () => {
+      if (sendQuote.disabled) return;
       URL.revokeObjectURL(url);
       selectedPhotos.splice(index, 1);
       renderPhotos('Photo removed.');
-      clearPreparedMessage();
+      quoteChanged();
       const remaining = photoList.querySelectorAll('button');
       (remaining[index] || remaining[index - 1] || photoInput).focus();
     });
@@ -160,8 +151,8 @@ photoInput.addEventListener('change', () => {
   for (const file of photoInput.files) {
     const isSupportedImage = /^(image\/(jpeg|png|webp|hei[cf]))$/i.test(file.type)
       || (!file.type && /\.(jpe?g|png|webp|hei[cf])$/i.test(file.name));
-    if (!isSupportedImage || !file.size || file.size > 12_000_000) {
-      feedback.add('Choose a JPG, PNG, WebP, or HEIC image up to 12 MB.');
+    if (!isSupportedImage || !file.size) {
+      feedback.add('Choose a JPG, PNG, WebP, or HEIC image.');
       continue;
     }
     if (selectedPhotos.some(({ file: previous }) =>
@@ -171,74 +162,69 @@ photoInput.addEventListener('change', () => {
       feedback.add('You can add up to four photos.');
       break;
     }
+    const totalBytes = selectedPhotos.reduce((total, photo) => total + photo.file.size, file.size);
+    if (totalBytes > maxPhotoBytes) {
+      feedback.add('Photos must be 3 MB or less in total. Try a smaller image.');
+      continue;
+    }
     selectedPhotos.push({ file, url: URL.createObjectURL(file) });
   }
   photoInput.value = '';
   renderPhotos([...feedback].join(' '));
-  clearPreparedMessage();
+  quoteChanged();
 });
 
-form.addEventListener('submit', (event) => {
+function encodePhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ name: file.name, content: reader.result.split(',')[1] });
+    reader.onerror = () => reject(new Error('A photo couldn’t be read. Try selecting it again.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (sendQuote.disabled) return;
   updateRequiredFields();
   updateSelection();
   if (!form.reportValidity()) return;
 
+  const fields = Object.fromEntries(new FormData(form));
+  delete fields.photos;
   const addOns = selectedAddOns();
-  const detailPackage = selectedPackage(addOns);
-  const details = notes.value.trim();
-  message.value = [
-    `Hi TFC! I'm ${customer.value.trim()} and I'd like a detailing quote.`,
-    `City or ZIP: ${serviceLocation.value.trim()}`,
-    `Vehicle: ${vehicle.value.trim()}`,
-    `Vehicle condition: ${condition.value}`,
-    ...(detailPackage ? [
-      `Package: ${detailPackage}`,
-      `Interior: ${interior.value || 'None'}`,
-      `Exterior: ${exterior.value || 'None'}`
-    ] : []),
-    coating.value ? `Ceramic coating: ${coating.value}` : '',
-    addOns.length ? `Add-ons: ${addOns.join(', ')}` : '',
-    details ? `Details: ${details}` : ''
-  ].filter(Boolean).join('\n');
+  requestId ??= crypto.randomUUID();
+  const id = requestId;
+  const controls = [...form.elements].filter((control) => !control.disabled);
+  controls.forEach((control) => { control.disabled = true; });
+  sendQuote.textContent = 'Sending…';
+  status.textContent = 'Sending your quote request…';
 
-  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
-    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  quoteSms.href = `sms:${textNumber}${appleMobile ? '&' : '?'}body=${encodeURIComponent(message.value)}`;
-  const files = selectedPhotos.map(({ file }) => file);
-  const canSharePhotos = Boolean(files.length && navigator.share && navigator.canShare?.({ files }));
-  sharePhotos.hidden = !canSharePhotos;
-  if (emailEnabled) {
-    const subject = encodeURIComponent('Detailing quote request');
-    const body = encodeURIComponent(message.value.replace(/\r?\n/g, '\r\n'));
-    const recipient = encodeURIComponent(quoteRecipient).replace('%40', '@');
-    quoteEmail.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
-  }
-  status.textContent = files.length
-    ? 'Attach your photos in the app before sending, or use Share quote with photos if available.'
-    : 'If your app doesn’t open, copy the request and send it from your preferred app.';
-  messageBox.hidden = false;
-  message.focus();
-});
-
-document.querySelector('#copy').addEventListener('click', async () => {
   try {
-    await navigator.clipboard.writeText(message.value);
-    status.textContent = 'Copied. Paste the request into your preferred app.';
-  } catch {
-    message.select();
-    status.textContent = 'Copy the selected request into your preferred app.';
-  }
-});
-
-sharePhotos.addEventListener('click', async () => {
-  try {
-    await navigator.share({ text: message.value, files: selectedPhotos.map(({ file }) => file) });
-    status.textContent = `Check that the quote text and photos are included before sending to ${formattedNumber}.`;
-  } catch (error) {
-    if (error.name !== 'AbortError') {
-      status.textContent = 'Photo sharing didn’t open. Open a draft and attach your photos there.';
+    const photos = await Promise.all(selectedPhotos.map(({ file }) => encodePhoto(file)));
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...fields, addOns, package: selectedPackage(addOns), photos, id }),
+      signal: AbortSignal.timeout(25000)
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result?.ok) {
+      throw new Error(result?.error || 'Your quote request couldn’t be sent. Please try again.');
     }
+    form.reset();
+    selectedPhotos.splice(0).forEach(({ url }) => URL.revokeObjectURL(url));
+    renderPhotos();
+    updateSelection();
+    requestId = undefined;
+    status.textContent = 'Quote request sent. TFC will reply using the contact details you provided.';
+  } catch (error) {
+    status.textContent = error instanceof TypeError || error.name === 'TimeoutError'
+      ? 'We couldn’t confirm your request was sent. Please try again.'
+      : error.message;
+  } finally {
+    controls.forEach((control) => { control.disabled = false; });
+    sendQuote.textContent = 'Send quote request';
   }
 });
 

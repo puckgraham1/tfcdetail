@@ -384,16 +384,7 @@ textarea { resize: vertical; }
 .photo-list img { width: 40px; height: 32px; object-fit: cover; border-radius: 3px; }
 .photo-list button { flex: 0 0 auto; min-height: 40px; padding-inline: 9px; border: 0; background: transparent; color: var(--accent); font-size: .875rem; }
 .photo-status:not(:empty) { margin-top: 6px; }
-#message-box { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 20px; }
-/* Keep both delivery options available and emphasize the likely choice. */
-@media (max-width: 700px), (pointer: coarse) {
-  .quote-delivery .quote-email { background: transparent; color: var(--white); border-color: #62636b; }
-  .quote-delivery .quote-email:hover { background: #ffffff0d; border-color: var(--white); }
-}
-@media (min-width: 701px) and (pointer: fine) {
-  .has-quote-email #quote-sms { background: transparent; color: var(--white); border-color: #62636b; }
-  .has-quote-email #quote-sms:hover { background: #ffffff0d; border-color: var(--white); }
-}
+.quote-website { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 #status { margin-top: 10px; }
 
 footer { border-top: 1px solid var(--line); background: #101114; }

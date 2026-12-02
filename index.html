@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="TFC Mobile Detailing logo on a black background">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="hero.webp">
-<link rel="stylesheet" href="style.css?v=quote-options"><script src="site.js?v=quote-options" defer></script>
+<link rel="stylesheet" href="style.css?v=direct-quotes"><script src="site.js?v=direct-quotes" defer></script>
 </head>
 <body id="home">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -310,11 +310,13 @@
 <details><summary>How do I book an appointment?</summary><p>Text us a quote request. We’ll reply with pricing and available times.</p></details>
 </div></div></section>
 <section id="quote" aria-labelledby="quote-title"><div class="wrap section split quote-layout">
-<div class="quote-intro"><p class="kicker">Free quote</p><h2 id="quote-title">Tell us about<br>your vehicle.</h2><p>Review your quote request, then send it to TFC by text or email. Add photos of the areas that need attention if you’d like.</p><a href="sms:+15038409825" class="contact-number">Text 503-840-9825</a></div>
-<form class="card" id="quote-form">
+<div class="quote-intro"><p class="kicker">Free quote</p><h2 id="quote-title">Tell us about<br>your vehicle.</h2><p>Tell us what you need and leave your contact details. We’ll get back to you with a quote.</p><a href="sms:+15038409825" class="contact-number">Text 503-840-9825</a></div>
+<form class="card" id="quote-form" method="post" action="/api/quote">
 <div class="fields">
 <label>Name<input name="customer" required maxlength="80" autocomplete="name" placeholder="Your name"></label>
 <label>City or ZIP<input name="location" required maxlength="80" placeholder="Eugene or 97401"></label>
+<label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<label>Phone <span class="muted">(optional)</span><input name="phone" type="tel" maxlength="32" autocomplete="tel"></label>
 <label class="wide">Vehicle<input name="vehicle" required maxlength="100" placeholder="2021 Toyota RAV4"></label>
 <label class="wide">Vehicle condition<select name="condition" required>
 <option value="" selected disabled>Select vehicle condition</option>
@@ -344,19 +346,16 @@
 <label>Other details <span class="muted">(optional)</span><textarea name="notes" rows="3" maxlength="600" placeholder="Tell us what needs attention"></textarea></label>
 <div class="quote-photos">
 <label for="quote-photos">Vehicle photos <span class="muted">(optional)</span></label>
-<p id="photo-help" class="muted">Choose up to four images, up to 12 MB each. Attach your selected photos in your messaging or email app.</p>
+<p id="photo-help" class="muted">Choose up to four photos, up to 3 MB total.</p>
 <input id="quote-photos" class="photo-input" name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" aria-describedby="photo-help photo-status">
 <label class="photo-trigger button outline" for="quote-photos">Choose photos</label>
 <ul id="photo-list" class="photo-list" aria-label="Selected vehicle photos" hidden></ul>
 <p id="photo-status" class="photo-status" role="status"></p>
 </div>
-<button class="button" type="submit">Prepare quote</button>
-<noscript><p>Text your quote request to <a href="sms:+15038409825">503-840-9825</a>.</p></noscript>
-<div id="message-box" hidden>
-<label>Review your quote request<textarea id="message" rows="7" readonly></textarea></label>
-<div class="actions quote-delivery" aria-label="Send your quote request"><button class="button outline" id="share-photos" type="button" hidden>Share quote with photos</button><a class="button" id="quote-sms" href="sms:+15038409825">Text quote</a><a class="button quote-email" id="quote-email" data-recipient="tfcafarelli@gmail.com" hidden>Email quote</a><button class="button outline" id="copy" type="button">Copy request</button></div>
-<p id="status" role="status"></p>
-</div>
+<div class="quote-website" aria-hidden="true"><label>Leave this field blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<button class="button" id="send-quote" type="submit">Send quote request</button>
+<p id="status" role="status" aria-live="polite"></p>
+<noscript><p>Enable JavaScript to send a quote request, or text <a href="sms:+15038409825">503-840-9825</a>.</p></noscript>
 </form></div></section>
 </main>
 <footer id="contact"><div class="wrap footer"><div><a class="brand" href="#home" aria-label="TFC Mobile Detailing home"><b>TFC<span>.</span></b><small>MOBILE<br>DETAILING</small></a><p>Eugene year-round<br>Portland metro during holidays and summer</p></div><div><h2>Contact</h2><a href="https://www.instagram.com/TFCDetailing/" target="_blank" rel="noopener">Instagram · @TFCDetailing</a><a href="sms:+15038409825">Text · 503-840-9825</a><a href="https://ig.me/m/TFCDetailing" target="_blank" rel="noopener">Send a direct message</a><a href="#quote">Request a quote</a></div></div></footer>
