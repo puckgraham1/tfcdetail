@@ -50,6 +50,7 @@ document.querySelectorAll('.compare').forEach((comparison) => {
 const form = document.querySelector('#quote-form');
 const summary = document.querySelector('#package-summary');
 const status = document.querySelector('#status');
+const quoteCopyFallback = document.querySelector('#quote-copy-fallback');
 const sendQuote = document.querySelector('#send-quote');
 const photoInput = document.querySelector('#quote-photos');
 const photoList = document.querySelector('#photo-list');
@@ -88,6 +89,7 @@ function updateRequiredFields() {
 
 function quoteChanged() {
   requestId = undefined;
+  quoteCopyFallback.hidden = true;
   status.textContent = '';
 }
 
@@ -240,6 +242,46 @@ function updateMobileQuoteOptions() {
 mobilePointer.addEventListener('change', updateMobileQuoteOptions);
 updateMobileQuoteOptions();
 
+function buildQuoteText() {
+  const fields = new FormData(form);
+  const addOns = selectedAddOns();
+  return [
+    `Hi TFC! I'd like a detailing quote. My name is ${fields.get('customer').trim()}.`,
+    `Vehicle: ${fields.get('vehicle').trim()} (${fields.get('condition')})`,
+    `City or ZIP: ${fields.get('location').trim()}`,
+    `Services: ${[selectedPackage(addOns), interior.value, exterior.value, coating.value, ...addOns].filter(Boolean).join(', ')}`,
+    fields.get('notes').trim()
+  ].filter(Boolean).join('\n');
+}
+
+const copyQuoteSms = document.querySelector('#copy-quote-sms');
+const quoteCopyText = document.querySelector('#quote-copy-text');
+
+copyQuoteSms.addEventListener('click', async () => {
+  if (sendQuote.disabled || copyQuoteSms.disabled) return;
+  updateRequiredFields();
+  updateSelection();
+  if (!form.reportValidity()) return;
+
+  const text = buildQuoteText();
+  quoteCopyText.value = text;
+  quoteCopyFallback.hidden = true;
+  copyQuoteSms.disabled = true;
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = 'Quote copied. Paste it into the message to TFC and attach any photos there.';
+    window.location.href = 'sms:+15038409825';
+  } catch {
+    status.textContent = 'Automatic copying was blocked. Copy the selected text, then tap Open Messages.';
+    quoteCopyFallback.hidden = false;
+    quoteCopyText.focus();
+    quoteCopyText.select();
+  } finally {
+    quoteCopyFallback.hidden = false;
+    copyQuoteSms.disabled = false;
+  }
+});
+
 shareQuotePhotos.addEventListener('click', async () => {
   if (sendQuote.disabled) return;
   updateRequiredFields();
@@ -248,20 +290,12 @@ shareQuotePhotos.addEventListener('click', async () => {
   const files = selectedPhotos.map(({ file }) => file);
   if (!files.length || !navigator.canShare({ files })) {
     status.textContent = files.length
-      ? 'Open Text TFC and attach your photos in Messages, or send the quote online.'
-      : 'Choose vehicle photos first, or tap Text TFC to start a conversation.';
+      ? 'Use the copy-and-open button and attach your photos in Messages, or send the quote online.'
+      : 'Choose vehicle photos first, or use the copy-and-open button.';
     return;
   }
 
-  const fields = new FormData(form);
-  const addOns = selectedAddOns();
-  const text = [
-    `Hi TFC! I'd like a detailing quote. My name is ${fields.get('customer').trim()}.`,
-    `Vehicle: ${fields.get('vehicle').trim()} (${fields.get('condition')})`,
-    `City or ZIP: ${fields.get('location').trim()}`,
-    `Services: ${[selectedPackage(addOns), interior.value, exterior.value, coating.value, ...addOns].filter(Boolean).join(', ')}`,
-    fields.get('notes').trim()
-  ].filter(Boolean).join('\n');
+  const text = buildQuoteText();
 
   // Start both operations during the tap, before awaiting either one.
   const copyNumber = navigator.clipboard?.writeText('503-840-9825').then(
@@ -275,7 +309,7 @@ shareQuotePhotos.addEventListener('click', async () => {
       : 'Enter 503-840-9825 in the To field in Messages.';
   } catch (error) {
     if (error.name !== 'AbortError') {
-      status.textContent = 'Sharing didn’t open. Tap Text TFC and attach your photos in Messages.';
+      status.textContent = 'Sharing didn’t open. Use the copy-and-open button and attach photos in Messages.';
     }
   }
 });
