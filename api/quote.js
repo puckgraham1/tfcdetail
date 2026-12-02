@@ -9,6 +9,50 @@ const fields = [
   ['coating', 'Ceramic coating', 50], ['notes', 'Other details', 600]
 ];
 
+function escapeHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return value.replace(/[&<>"']/g, (character) => entities[character]);
+}
+
+function formatQuoteEmail(values, addOns, photoCount) {
+  const details = { ...values, addOns: addOns.join(', '), photos: photoCount ? String(photoCount) : '' };
+  const labels = Object.fromEntries(fields.map(([key, label]) => [key, label]));
+  Object.assign(labels, { addOns: 'Add-ons', photos: 'Photos attached' });
+  const sections = [
+    ['Customer', ['customer', 'email', 'phone', 'location']],
+    ['Vehicle', ['vehicle', 'condition']],
+    ['Requested services', ['package', 'interior', 'exterior', 'coating', 'addOns']],
+    ['Additional information', ['notes', 'photos']]
+  ];
+  const groups = sections.map(([title, keys]) => [
+    title, keys.filter((key) => details[key]).map((key) => [labels[key], details[key]])
+  ]).filter(([, rows]) => rows.length);
+
+  const text = ['TFC Mobile Detailing', 'New quote request', ...groups.map(([title, rows]) =>
+    [title, ...rows.map(([label, value]) => `${label}: ${value}`)].join('\n')
+  )].join('\n\n');
+  const content = groups.map(([title, rows]) => `
+    <h2 style="margin:24px 0 8px;font-size:18px;color:#17171c">${title}</h2>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;table-layout:fixed">
+      ${rows.map(([label, value]) => `<tr>
+        <td width="32%" valign="top" style="padding:9px 12px 9px 0;border-bottom:1px solid #e5e5e8;color:#54545d;font-size:14px">${label}</td>
+        <td valign="top" style="padding:9px 0;border-bottom:1px solid #e5e5e8;color:#17171c;font-size:15px;overflow-wrap:anywhere;word-break:break-word">${escapeHtml(value).replace(/\r?\n/g, '<br>')}</td>
+      </tr>`).join('')}
+    </table>`).join('');
+  const html = `<!doctype html><html lang="en"><body style="margin:0;background:#f3f3f5;font-family:Arial,sans-serif">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:20px 8px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff">
+        <tr><td style="padding:23px 20px;background:#16161b;color:#ffffff;border-bottom:4px solid #e94142">
+          <p style="margin:0 0 8px;font-size:14px;font-weight:bold">TFC MOBILE DETAILING</p>
+          <h1 style="margin:0;font-size:26px">New quote request</h1>
+        </td></tr>
+        <tr><td style="padding:0 20px 24px">${content}</td></tr>
+      </table>
+    </td></tr></table>
+  </body></html>`;
+  return { text, html };
+}
+
 module.exports = async function quote(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
@@ -60,8 +104,7 @@ module.exports = async function quote(req, res) {
   const unavailable = { error: 'Online quote requests are temporarily unavailable. Please text 503-840-9825 or try again later.' };
   if (!apiKey || !from) return res.status(503).json(unavailable);
 
-  const text = fields.filter(([key]) => values[key]).map(([key, label]) => `${label}: ${values[key]}`);
-  if (addOns.length) text.push(`Add-ons: ${addOns.join(', ')}`);
+  const content = formatQuoteEmail(values, addOns, attachments.length);
   try {
     const result = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -72,7 +115,7 @@ module.exports = async function quote(req, res) {
       },
       body: JSON.stringify({
         from, to: [recipient], reply_to: email, subject: 'New TFC detailing quote request',
-        text: text.join('\n'), attachments
+        ...content, attachments
       }),
       signal: AbortSignal.timeout(12000)
     });
