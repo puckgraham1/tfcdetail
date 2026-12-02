@@ -215,6 +215,7 @@ form.addEventListener('submit', async (event) => {
       throw new Error(result?.error || 'Your quote request couldn’t be sent. Please try again.');
     }
     form.reset();
+    quoteCopyFallback.hidden = true;
     selectedPhotos.splice(0).forEach(({ url }) => URL.revokeObjectURL(url));
     renderPhotos();
     updateSelection();
@@ -230,28 +231,31 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-const mobileQuoteText = document.querySelector('#mobile-quote-text');
-const shareQuotePhotos = document.querySelector('#share-quote-photos');
-const shareQuoteHelp = document.querySelector('#share-quote-help');
-const mobilePointer = window.matchMedia('(pointer: coarse)');
-function updateMobileQuoteOptions() {
-  mobileQuoteText.hidden = !mobilePointer.matches;
-  shareQuotePhotos.hidden = !navigator.share || !navigator.canShare;
-  shareQuoteHelp.hidden = mobileQuoteText.hidden || shareQuotePhotos.hidden;
-}
-mobilePointer.addEventListener('change', updateMobileQuoteOptions);
-updateMobileQuoteOptions();
-
 function buildQuoteText() {
   const fields = new FormData(form);
   const addOns = selectedAddOns();
-  return [
-    `Hi TFC! I'd like a detailing quote. My name is ${fields.get('customer').trim()}.`,
-    `Vehicle: ${fields.get('vehicle').trim()} (${fields.get('condition')})`,
-    `City or ZIP: ${fields.get('location').trim()}`,
-    `Services: ${[selectedPackage(addOns), interior.value, exterior.value, coating.value, ...addOns].filter(Boolean).join(', ')}`,
-    fields.get('notes').trim()
-  ].filter(Boolean).join('\n');
+  const rows = (items) => items.map(([label, value]) =>
+    `${label}: ${value.trim() || 'N/A'}`
+  ).join('\n');
+  const fieldRows = (items) => rows(items.map(([label, name]) => [label, fields.get(name)]));
+  const sections = [
+    ['REQUESTED SERVICES', rows([
+      ['Package', selectedPackage(addOns)],
+      ['Interior', interior.value],
+      ['Exterior', exterior.value],
+      ['Ceramic coating', coating.value],
+      ['Add-ons', addOns.join(', ')]
+    ])],
+    ['VEHICLE', fieldRows([['Vehicle', 'vehicle'], ['Condition', 'condition']])],
+    ['CONTACT', fieldRows([['Name', 'customer'], ['Email', 'email'], ['Phone', 'phone'], ['City or ZIP', 'location']])],
+    ['OTHER DETAILS', rows([
+      ['Notes', fields.get('notes')],
+      ['Photos', selectedPhotos.length ? 'To be attached in Messages' : 'N/A']
+    ])]
+  ];
+  return ['TFC DETAILING QUOTE REQUEST', ...sections.map(([title, details]) =>
+    `${title}\n${details}`
+  )].join('\n\n');
 }
 
 const copyQuoteSms = document.querySelector('#copy-quote-sms');
@@ -279,38 +283,6 @@ copyQuoteSms.addEventListener('click', async () => {
   } finally {
     quoteCopyFallback.hidden = false;
     copyQuoteSms.disabled = false;
-  }
-});
-
-shareQuotePhotos.addEventListener('click', async () => {
-  if (sendQuote.disabled) return;
-  updateRequiredFields();
-  updateSelection();
-  if (!form.reportValidity()) return;
-  const files = selectedPhotos.map(({ file }) => file);
-  if (!files.length || !navigator.canShare({ files })) {
-    status.textContent = files.length
-      ? 'Use the copy-and-open button and attach your photos in Messages, or send the quote online.'
-      : 'Choose vehicle photos first, or use the copy-and-open button.';
-    return;
-  }
-
-  const text = buildQuoteText();
-
-  // Start both operations during the tap, before awaiting either one.
-  const copyNumber = navigator.clipboard?.writeText('503-840-9825').then(
-    () => true,
-    () => false
-  );
-  try {
-    await navigator.share({ text, files });
-    status.textContent = await copyNumber
-      ? 'Number copied. Paste it into the To field in Messages.'
-      : 'Enter 503-840-9825 in the To field in Messages.';
-  } catch (error) {
-    if (error.name !== 'AbortError') {
-      status.textContent = 'Sharing didn’t open. Use the copy-and-open button and attach photos in Messages.';
-    }
   }
 });
 

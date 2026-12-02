@@ -19,14 +19,14 @@ function formatQuoteEmail(values, addOns, photoCount) {
   const labels = Object.fromEntries(fields.map(([key, label]) => [key, label]));
   Object.assign(labels, { addOns: 'Add-ons', photos: 'Photos attached' });
   const sections = [
-    ['Customer', ['customer', 'email', 'phone', 'location']],
-    ['Vehicle', ['vehicle', 'condition']],
     ['Requested services', ['package', 'interior', 'exterior', 'coating', 'addOns']],
+    ['Vehicle', ['vehicle', 'condition']],
+    ['Customer', ['customer', 'email', 'phone', 'location']],
     ['Additional information', ['notes', 'photos']]
   ];
   const groups = sections.map(([title, keys]) => [
-    title, keys.filter((key) => details[key]).map((key) => [labels[key], details[key]])
-  ]).filter(([, rows]) => rows.length);
+    title, keys.map((key) => [labels[key], details[key] || 'N/A'])
+  ]);
 
   const text = ['TFC Mobile Detailing', 'New quote request', ...groups.map(([title, rows]) =>
     [title, ...rows.map(([label, value]) => `${label}: ${value}`)].join('\n')
@@ -36,7 +36,7 @@ function formatQuoteEmail(values, addOns, photoCount) {
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;table-layout:fixed">
       ${rows.map(([label, value]) => `<tr>
         <td width="32%" valign="top" style="padding:9px 12px 9px 0;border-bottom:1px solid #e5e5e8;color:#54545d;font-size:14px">${label}</td>
-        <td valign="top" style="padding:9px 0;border-bottom:1px solid #e5e5e8;color:#17171c;font-size:15px;overflow-wrap:anywhere;word-break:break-word">${escapeHtml(value).replace(/\r?\n/g, '<br>')}</td>
+        <td valign="top" style="padding:9px 0;border-bottom:1px solid #e5e5e8;color:#17171c;font-size:15px;font-weight:${title === 'Requested services' && value !== 'N/A' ? 'bold' : 'normal'};overflow-wrap:anywhere;word-break:break-word">${escapeHtml(value).replace(/\r?\n/g, '<br>')}</td>
       </tr>`).join('')}
     </table>`).join('');
   const html = `<!doctype html><html lang="en"><body style="margin:0;background:#f3f3f5;font-family:Arial,sans-serif">

@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="TFC Mobile Detailing logo on a black background">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="hero.webp">
-<link rel="stylesheet" href="style.css?v=direct-quotes"><script src="site.js?v=copy-quote" defer></script>
+<link rel="stylesheet" href="style.css?v=direct-quotes"><script src="site.js?v=quote-options-v2" defer></script>
 </head>
 <body id="home">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -353,12 +353,11 @@
 <p id="photo-status" class="photo-status" role="status"></p>
 </div>
 <div class="quote-website" aria-hidden="true"><label>Leave this field blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div class="actions" style="align-items:center">
 <button class="button" id="send-quote" type="submit">Send quote request</button>
-<div class="actions" id="mobile-quote-text" hidden>
-<button class="button outline" id="share-quote-photos" type="button" hidden>Copy number &amp; share quote with photos</button>
-<button class="button outline" type="button" id="copy-quote-sms">Copy quote to clipboard and open in Messages</button>
+<span class="muted">OR</span>
+<button class="button outline" type="button" id="copy-quote-sms">Copy quote to clipboard and text us</button>
 </div>
-<p id="share-quote-help" class="muted" hidden>Choose Messages in the share sheet, then paste <a href="sms:+15038409825">503-840-9825</a> into the To field.</p>
 <div id="quote-copy-fallback" hidden>
 <label>Quote text<textarea id="quote-copy-text" rows="6" readonly></textarea></label>
 <a class="button outline" href="sms:+15038409825">Open Messages</a>
