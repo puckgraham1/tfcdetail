@@ -260,6 +260,14 @@ function buildQuoteText() {
 
 const copyQuoteSms = document.querySelector('#copy-quote-sms');
 const quoteCopyText = document.querySelector('#quote-copy-text');
+const openQuoteSms = document.querySelector('#open-quote-sms');
+
+function quoteSmsUrl(text) {
+  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const separator = appleMobile ? '&' : '?';
+  return `sms:+15038409825${separator}body=${encodeURIComponent(text)}`;
+}
 
 copyQuoteSms.addEventListener('click', async () => {
   if (sendQuote.disabled || copyQuoteSms.disabled) return;
@@ -268,22 +276,20 @@ copyQuoteSms.addEventListener('click', async () => {
   if (!form.reportValidity()) return;
 
   const text = buildQuoteText();
+  const smsUrl = quoteSmsUrl(text);
   quoteCopyText.value = text;
-  quoteCopyFallback.hidden = true;
+  openQuoteSms.href = smsUrl;
+  quoteCopyFallback.hidden = false;
   copyQuoteSms.disabled = true;
   try {
     await navigator.clipboard.writeText(text);
-    status.textContent = 'Quote copied. Paste it into the message to TFC and attach any photos there.';
-    window.location.href = 'sms:+15038409825';
+    status.textContent = 'If the draft opens blank, paste the copied quote. Attach any photos in Messages.';
   } catch {
-    status.textContent = 'Automatic copying was blocked. Copy the selected text, then tap Open Messages.';
-    quoteCopyFallback.hidden = false;
-    quoteCopyText.focus();
-    quoteCopyText.select();
+    status.textContent = 'If the draft opens blank, return here to copy the quote and tap Open Messages.';
   } finally {
-    quoteCopyFallback.hidden = false;
     copyQuoteSms.disabled = false;
   }
+  window.location.href = smsUrl;
 });
 
 const gallery = document.querySelector('#detail-photos');
