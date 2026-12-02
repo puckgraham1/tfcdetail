@@ -228,6 +228,58 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
+const mobileQuoteText = document.querySelector('#mobile-quote-text');
+const shareQuotePhotos = document.querySelector('#share-quote-photos');
+const shareQuoteHelp = document.querySelector('#share-quote-help');
+const mobilePointer = window.matchMedia('(pointer: coarse)');
+function updateMobileQuoteOptions() {
+  mobileQuoteText.hidden = !mobilePointer.matches;
+  shareQuotePhotos.hidden = !navigator.share || !navigator.canShare;
+  shareQuoteHelp.hidden = mobileQuoteText.hidden || shareQuotePhotos.hidden;
+}
+mobilePointer.addEventListener('change', updateMobileQuoteOptions);
+updateMobileQuoteOptions();
+
+shareQuotePhotos.addEventListener('click', async () => {
+  if (sendQuote.disabled) return;
+  updateRequiredFields();
+  updateSelection();
+  if (!form.reportValidity()) return;
+  const files = selectedPhotos.map(({ file }) => file);
+  if (!files.length || !navigator.canShare({ files })) {
+    status.textContent = files.length
+      ? 'Open Text TFC and attach your photos in Messages, or send the quote online.'
+      : 'Choose vehicle photos first, or tap Text TFC to start a conversation.';
+    return;
+  }
+
+  const fields = new FormData(form);
+  const addOns = selectedAddOns();
+  const text = [
+    `Hi TFC! I'd like a detailing quote. My name is ${fields.get('customer').trim()}.`,
+    `Vehicle: ${fields.get('vehicle').trim()} (${fields.get('condition')})`,
+    `City or ZIP: ${fields.get('location').trim()}`,
+    `Services: ${[selectedPackage(addOns), interior.value, exterior.value, coating.value, ...addOns].filter(Boolean).join(', ')}`,
+    fields.get('notes').trim()
+  ].filter(Boolean).join('\n');
+
+  // Start both operations during the tap, before awaiting either one.
+  const copyNumber = navigator.clipboard?.writeText('503-840-9825').then(
+    () => true,
+    () => false
+  );
+  try {
+    await navigator.share({ text, files });
+    status.textContent = await copyNumber
+      ? 'Number copied. Paste it into the To field in Messages.'
+      : 'Enter 503-840-9825 in the To field in Messages.';
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      status.textContent = 'Sharing didn’t open. Tap Text TFC and attach your photos in Messages.';
+    }
+  }
+});
+
 const gallery = document.querySelector('#detail-photos');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const firstPhoto = gallery.firstElementChild;

@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="TFC Mobile Detailing logo on a black background">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="hero.webp">
-<link rel="stylesheet" href="style.css?v=direct-quotes"><script src="site.js?v=direct-quotes" defer></script>
+<link rel="stylesheet" href="style.css?v=direct-quotes"><script src="site.js?v=mobile-text" defer></script>
 </head>
 <body id="home">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -354,6 +354,11 @@
 </div>
 <div class="quote-website" aria-hidden="true"><label>Leave this field blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <button class="button" id="send-quote" type="submit">Send quote request</button>
+<div class="actions" id="mobile-quote-text" hidden>
+<button class="button outline" id="share-quote-photos" type="button" hidden>Copy number &amp; share quote with photos</button>
+<a class="button outline" href="sms:+15038409825">Text TFC</a>
+</div>
+<p id="share-quote-help" class="muted" hidden>Choose Messages in the share sheet, then paste <a href="sms:+15038409825">503-840-9825</a> into the To field.</p>
 <p id="status" role="status" aria-live="polite"></p>
 <noscript><p>Enable JavaScript to send a quote request, or text <a href="sms:+15038409825">503-840-9825</a>.</p></noscript>
 </form></div></section>
