@@ -5,9 +5,18 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="TFC Mobile Detailing serves Eugene year-round and the Portland metro area during holidays and summer. Explore packages and request a free quote.">
 <title>TFC Mobile Detailing | Eugene & Seasonal Portland Metro</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="TFC Mobile Detailing">
+<meta property="og:description" content="Mobile detailing and ceramic coatings in Eugene and seasonally in the Portland metro. Get a free quote.">
+<meta property="og:url" content="https://tfcdetails.com/">
+<meta property="og:image" content="https://tfcdetails.com/tfc-share-logo-v1.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1254">
+<meta property="og:image:height" content="1254">
+<meta property="og:image:alt" content="TFC Mobile Detailing logo on a black background">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="hero.webp">
-<link rel="stylesheet" href="style.css?v=gallery-framing"><script src="site.js" defer></script>
+<link rel="stylesheet" href="style.css?v=quote-options"><script src="site.js?v=quote-options" defer></script>
 </head>
 <body id="home">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -301,7 +310,7 @@
 <details><summary>How do I book an appointment?</summary><p>Text us a quote request. We’ll reply with pricing and available times.</p></details>
 </div></div></section>
 <section id="quote" aria-labelledby="quote-title"><div class="wrap section split quote-layout">
-<div class="quote-intro"><p class="kicker">Free quote</p><h2 id="quote-title">Tell us about<br>your vehicle.</h2><p>We’ll prepare a text you can review and send to TFC. Add photos of the areas that need attention if you’d like.</p><a href="sms:+15038409825" class="contact-number">Text 503-840-9825</a></div>
+<div class="quote-intro"><p class="kicker">Free quote</p><h2 id="quote-title">Tell us about<br>your vehicle.</h2><p>Review your quote request, then send it to TFC by text or email. Add photos of the areas that need attention if you’d like.</p><a href="sms:+15038409825" class="contact-number">Text 503-840-9825</a></div>
 <form class="card" id="quote-form">
 <div class="fields">
 <label>Name<input name="customer" required maxlength="80" autocomplete="name" placeholder="Your name"></label>
@@ -335,17 +344,17 @@
 <label>Other details <span class="muted">(optional)</span><textarea name="notes" rows="3" maxlength="600" placeholder="Tell us what needs attention"></textarea></label>
 <div class="quote-photos">
 <label for="quote-photos">Vehicle photos <span class="muted">(optional)</span></label>
-<p id="photo-help" class="muted">Choose up to four images, up to 12 MB each. After you review your quote, you can share the text and photos together.</p>
+<p id="photo-help" class="muted">Choose up to four images, up to 12 MB each. Attach your selected photos in your messaging or email app.</p>
 <input id="quote-photos" class="photo-input" name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" aria-describedby="photo-help photo-status">
 <label class="photo-trigger button outline" for="quote-photos">Choose photos</label>
 <ul id="photo-list" class="photo-list" aria-label="Selected vehicle photos" hidden></ul>
 <p id="photo-status" class="photo-status" role="status"></p>
 </div>
-<button class="button" type="submit">Prepare quote text</button>
+<button class="button" type="submit">Prepare quote</button>
 <noscript><p>Text your quote request to <a href="sms:+15038409825">503-840-9825</a>.</p></noscript>
 <div id="message-box" hidden>
-<label>Review your quote text<textarea id="message" rows="7" readonly></textarea></label>
-<div class="actions"><button class="button" id="share-photos" type="button" hidden>Share quote with photos</button><a class="button" id="quote-sms" href="sms:+15038409825">Open text to TFC</a><button class="button outline" id="copy" type="button">Copy text</button></div>
+<label>Review your quote request<textarea id="message" rows="7" readonly></textarea></label>
+<div class="actions quote-delivery" aria-label="Send your quote request"><button class="button outline" id="share-photos" type="button" hidden>Share quote with photos</button><a class="button" id="quote-sms" href="sms:+15038409825">Text quote</a><a class="button quote-email" id="quote-email" data-recipient="tfcafarelli@gmail.com" hidden>Email quote</a><button class="button outline" id="copy" type="button">Copy request</button></div>
 <p id="status" role="status"></p>
 </div>
 </form></div></section>

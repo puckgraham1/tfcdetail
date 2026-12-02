@@ -53,6 +53,11 @@ const messageBox = document.querySelector('#message-box');
 const message = document.querySelector('#message');
 const status = document.querySelector('#status');
 const quoteSms = document.querySelector('#quote-sms');
+const quoteEmail = document.querySelector('#quote-email');
+const quoteRecipient = quoteEmail.dataset.recipient.trim();
+const emailEnabled = /^[^\s@?&#%]+@[^\s@?&#%]+\.[^\s@?&#%]+$/.test(quoteRecipient);
+quoteEmail.hidden = !emailEnabled;
+messageBox.classList.toggle('has-quote-email', emailEnabled);
 const sharePhotos = document.querySelector('#share-photos');
 const photoInput = document.querySelector('#quote-photos');
 const photoList = document.querySelector('#photo-list');
@@ -94,6 +99,7 @@ function clearPreparedMessage() {
   message.value = '';
   status.textContent = '';
   quoteSms.href = `sms:${textNumber}`;
+  quoteEmail.removeAttribute('href');
 }
 
 form.addEventListener('input', () => {
@@ -202,15 +208,15 @@ form.addEventListener('submit', (event) => {
   const files = selectedPhotos.map(({ file }) => file);
   const canSharePhotos = Boolean(files.length && navigator.share && navigator.canShare?.({ files }));
   sharePhotos.hidden = !canSharePhotos;
-  quoteSms.classList.toggle('outline', canSharePhotos);
-  quoteSms.textContent = files.length ? 'Open text only' : 'Open text to TFC';
-  if (canSharePhotos) {
-    status.textContent = `Choose Share quote with photos, select Messages, and enter ${formattedNumber} as the recipient.`;
-  } else if (files.length) {
-    status.textContent = `Open the text to ${formattedNumber} and attach your photos in Messages.`;
-  } else {
-    status.textContent = `If your messaging app doesn’t open, copy the text and send it to ${formattedNumber}.`;
+  if (emailEnabled) {
+    const subject = encodeURIComponent('Detailing quote request');
+    const body = encodeURIComponent(message.value.replace(/\r?\n/g, '\r\n'));
+    const recipient = encodeURIComponent(quoteRecipient).replace('%40', '@');
+    quoteEmail.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
   }
+  status.textContent = files.length
+    ? 'Attach your photos in the app before sending, or use Share quote with photos if available.'
+    : 'If your app doesn’t open, copy the request and send it from your preferred app.';
   messageBox.hidden = false;
   message.focus();
 });
@@ -218,10 +224,10 @@ form.addEventListener('submit', (event) => {
 document.querySelector('#copy').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(message.value);
-    status.textContent = `Copied. Paste the text in a message to ${formattedNumber}.`;
+    status.textContent = 'Copied. Paste the request into your preferred app.';
   } catch {
     message.select();
-    status.textContent = `Copy the selected text and send it to ${formattedNumber}.`;
+    status.textContent = 'Copy the selected request into your preferred app.';
   }
 });
 
@@ -231,7 +237,7 @@ sharePhotos.addEventListener('click', async () => {
     status.textContent = `Check that the quote text and photos are included before sending to ${formattedNumber}.`;
   } catch (error) {
     if (error.name !== 'AbortError') {
-      status.textContent = `Photo sharing didn’t open. Choose Open text only and attach the photos in Messages.`;
+      status.textContent = 'Photo sharing didn’t open. Open a draft and attach your photos there.';
     }
   }
 });

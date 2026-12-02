@@ -1,13 +1,17 @@
-# TFC Mobile Detailing
+# TFC Mobile Detailing website update
 
-Static website exported from TFC Mobile Detailing · Private Preview, version 30.
+## Upload to GitHub
 
-## Preview locally
+These four website files are based on the previously exported TFC Mobile Detailing site. If you have edited the GitHub copies since that export, merge the changes before replacing those files.
 
-Open `index.html` in a browser. For an HTTP preview, run `python3 -m http.server 8000` in this folder and visit <http://localhost:8000>.
+1. Replace `index.html`, `style.css`, and `site.js` in your GitHub repository and add `tfc-share-logo-v1.jpg` in the same folder as `index.html`. Commit the files together to the branch that Vercel deploys.
+2. After Vercel deploys the commit, open <https://tfcdetails.com/tfc-share-logo-v1.jpg> to verify that the image is public. Text someone a fresh link to <https://tfcdetails.com/> to check the preview. Messaging apps can reuse a cached preview for the same URL.
+3. Open the quote section on a phone and on desktop. Prepare a sample quote and verify that both buttons open prefilled drafts addressed to TFC.
 
-## GitHub and Vercel
+## How it works
 
-1. Extract the ZIP and upload the contents of the `tfc-mobile-detailing` folder to your GitHub repository. Keep `index.html` at the repository root and preserve the asset folders.
-2. Import that repository into Vercel. Select the **Other** framework preset and leave the build command empty. The repository root is the static site directory.
-3. After deployment, open the new URL and try **Prepare Quote** on a phone. The quote form prepares an SMS draft for the customer to send from their messaging app.
+The home page declares an absolute Open Graph image URL. The JPG uses the supplied square logo at its original dimensions.
+
+The form builds the same quote request for both delivery buttons. **Text quote** opens an SMS draft to 503-840-9825. **Email quote** opens a draft to tfcafarelli@gmail.com in the visitor’s default email app or browser mail handler. The customer reviews and sends the draft. **Copy request** is available if an app doesn’t open.
+
+The phone layout emphasizes text and the desktop layout emphasizes email. Visitors can choose either action. Email drafts require customers to add photos in their email app. The existing photo-share option remains available on supported devices.
