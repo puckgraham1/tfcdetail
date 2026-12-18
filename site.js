@@ -190,6 +190,7 @@ function renderPhotos(feedback = '') {
   photoList.hidden = !selectedPhotos.length;
   const count = selectedPhotos.length;
   const total = count ? `${count} of ${maxPhotos} photos selected.` : '';
+  if(checkingRequest)showIssues();
   photoStatus.textContent = [feedback, total].filter(Boolean).join(' ');
 }
 
@@ -230,18 +231,66 @@ function encodePhoto(file) {
   });
 }
 
+const errorSummary=document.getElementById('request-errors');
+const requestFields=Array.from(document.querySelectorAll('#qContact [required]'));
+const fieldMessages={
+ customer:'Please enter your name.',
+ email:'Please enter a valid email address.',
+ date:'Please choose today or a future date.',
+ time:'Please select morning, afternoon, or night.',
+ address:'Please enter your service address, including city and ZIP.',
+ vehicle:'Please enter your vehicle’s year, make and model.',
+ photos:'Please add a vehicle photo for very heavy cleaning.'
+};
+let checkingRequest=false;
+function showIssues(moveFocus=false){
+  let first=null;
+  for(const field of [...requestFields,photoInput]){
+    const invalid=field===photoInput
+      ? form.elements.condition.value==='Very heavy'&&!selectedPhotos.length
+      : !field.validity.valid;
+    const id='issue-'+field.name;
+    let message=document.getElementById(id);
+    if(invalid){
+      if(!first)first=field;
+      if(!message){
+        message=document.createElement('span');
+        message.id=id;
+        message.className='field-error';
+        message.textContent=fieldMessages[field.name]||'Please complete this field.';
+        (field===photoInput?field.nextElementSibling:field).after(message);
+      }
+      field.setAttribute('aria-invalid','true');
+      field.setAttribute('aria-describedby',field===photoInput? 'photo-help photo-status '+id:id);
+    }else if(message){
+      message.remove();
+      field.removeAttribute('aria-invalid');
+      if(field===photoInput)field.setAttribute('aria-describedby','photo-help photo-status');
+      else field.removeAttribute('aria-describedby');
+    }
+  }
+  errorSummary.hidden=!first;
+  if(first&&moveFocus){
+    errorSummary.textContent='Please complete the highlighted fields before sending your request.';
+    first.focus({preventScroll:true});
+    const target=first===photoInput?first.nextElementSibling:first.closest('label');
+    target.scrollIntoView({block:'center',behavior:'instant'});
+  }
+  return !first;
+}
+function validateRequest(){
+  updateRequiredFields();
+  updateSelection();
+  checkingRequest=true;
+  return showIssues(true);
+}
+form.addEventListener('input',()=>{if(checkingRequest)showIssues()});
+form.addEventListener('change',()=>{if(checkingRequest)showIssues()});
+form.noValidate=true;
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (sendQuote.disabled) return;
-  updateRequiredFields();
-  updateSelection();
-  if (!form.reportValidity()) return;
-  if(form.elements.condition.value==='Very heavy'&&!selectedPhotos.length){
-    photoStatus.textContent='Please add at least one vehicle photo for very heavy cleaning.';
-    status.textContent=photoStatus.textContent;
-    return;
-  }
-
+  if(!validateRequest())return;
   const fields = Object.fromEntries(new FormData(form));
   delete fields.photos;
   fields.vehicle=(document.getElementById('qType').value+' — '+fields.vehicle).slice(0,140);
@@ -340,15 +389,7 @@ function copyDraft(text, manual=false) {
 document.getElementById('copy-draft').addEventListener('click',()=>copyDraft(quoteCopyText.value,true));
 copyQuoteSms.addEventListener('click', event => {
   if(sendQuote.disabled){event.preventDefault();return;}
-  updateRequiredFields();
-  updateSelection();
-  if (!form.reportValidity()){event.preventDefault();return;}
-  if(form.elements.condition.value==='Very heavy'&&!selectedPhotos.length){
-    event.preventDefault();
-    photoStatus.textContent='Please add at least one vehicle photo for very heavy cleaning.';
-    status.textContent=photoStatus.textContent;
-    return;
-  }
+  if(!validateRequest()){event.preventDefault();return;}
   const text=buildQuoteText();
   // Use the tapped link's native navigation without awaiting clipboard permissions.
   copyQuoteSms.href=openQuoteSms.href=quoteSmsUrl(text);
@@ -455,7 +496,7 @@ function setupSteps(){
    });
    refresh();
    if(focus)title.focus({preventScroll:true});
-   if(focus&&title.getBoundingClientRect().top<94)$('qBox').scrollIntoView({block:'start'});
+   if(focus&&(title.getBoundingClientRect().top<94||$('qBox').getBoundingClientRect().bottom>window.innerHeight))$('qBox').scrollIntoView({block:'start'});
  }
  back.onclick=()=>show(step-1);
  next.onclick=()=>show(step+1);

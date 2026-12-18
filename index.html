@@ -687,6 +687,41 @@ main .ceramic-best:hover{border-color:var(--accent)}
 .logo-control:not([hidden]){display:grid;place-items:center;position:absolute;right:14px;top:calc(50% + 6px);transform:translateY(-50%);width:34px;height:34px;border:1px solid #ffffff42;background:#172531;color:#e0e7ef;border-radius:50%;cursor:pointer;font:13px Arial}
 .logo-control:hover,.logo-control:focus-visible{border-color:#ff6257}
 }
+</style><style>#quote-form{padding:clamp(10px,1.4vw,18px)}
+#qBox{padding:clamp(12px,1.6vw,19px);scroll-margin-top:78px}
+#qTrack{margin:7px 0 12px}
+#qBox #qTitle{font-size:clamp(21px,2.2vw,26px);margin-bottom:12px}
+#qChoices{gap:6px}
+#qBox #qChoices button{padding:8px 30px 8px 11px;min-height:46px;gap:1px 10px}
+#qBox #qChoices button.visual{grid-template-columns:clamp(50px,6vw,70px) 1fr}
+#qBox #qChoices button.visual:has(img){grid-template-columns:clamp(58px,20%,78px) minmax(0,1fr)}
+#qChoices .visual svg{height:39px}
+#qChoices .visual img{height:46px}
+#qBox #qChoices button small{margin-top:1px;line-height:1.3;font-size:13px}
+#qChoices button[aria-pressed=true]:after{right:10px}
+#qHint:empty,#qReview:empty{display:none}
+#qHint{font-size:13px;line-height:1.35;margin-top:6px}
+#livePrice{margin-top:9px;padding:9px 11px}
+#livePrice strong{font-size:17px}
+#livePrice small{font-size:12px;margin-top:2px}
+#qNav{margin-top:10px;gap:8px}
+#qNav button{min-height:44px;padding:10px 13px}
+#qContact [aria-invalid=true],#quote-photos[aria-invalid=true]+label{border-color:#ff7971;box-shadow:0 0 0 1px #ff7971}
+#qContact .field-error{display:block;color:#ffaba5;font:600 14px/1.4 system-ui;margin-top:5px}
+#request-errors{border-left:3px solid #ff6861;padding:12px;background:#3d2028;color:#fff;margin-bottom:14px;font-weight:600}
+#qContact label,#qContact .quote-photos{scroll-margin-top:88px}
+@media(max-width:760px){
+#quote .quote-layout{gap:16px;padding-block:30px}
+#quote .quote-intro h2{font-size:clamp(28px,8vw,38px)}
+#quote .quote-intro br{display:none}
+#quote .quote-intro p:not(.kicker){font-size:14px;line-height:1.4;margin-block:8px}
+#quote .quote-intro .kicker{margin-bottom:5px}
+#qBox #qChoices button{font-size:14px;padding:7px 26px 7px 9px;column-gap:7px}
+#qBox #qChoices .conditionChoice small{font-size:12.5px}
+#qBox #qNav button{font-size:14px}
+#qStart{gap:0}
+#qContact input,#qContact select,#qContact textarea{font-size:16px}
+}
 </style></head>
 <body id="home">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -980,7 +1015,7 @@ main .ceramic-best:hover{border-color:var(--accent)}
 <details><summary>How do I book an appointment?</summary><p>Build your estimate, then choose “Request an appointment” and send your preferred date and time. We’ll confirm availability and pricing.</p></details>
 </div></div></section>
 <section id="quote" aria-labelledby="quote-title"><div class="wrap section split quote-layout">
-<div class="quote-intro"><p class="kicker">Free quote</p><h2 id="quote-title">Get an instant<br>estimate.</h2><p>Build your detail in six quick steps. See your price before sharing any contact information.</p><a href="sms:+15038409825" class="contact-number">Text 503-840-9825</a></div>
+<div class="quote-intro"><p class="kicker">Free quote</p><h2 id="quote-title">Get an instant <br>estimate.</h2><p>Build your detail in six quick steps. See your price before sharing any contact information.</p><a href="sms:+15038409825" class="contact-number">Text 503-840-9825</a></div>
 <form class="card" id="quote-form" method="post" action="/api/quote"><div hidden>
 <fieldset class="detail-options"><legend>Build your detail</legend>
 <p id="package-summary" class="selection-summary" aria-live="polite">Choose detailing, a ceramic coating, or an add-on.</p>
@@ -1007,7 +1042,7 @@ main .ceramic-best:hover{border-color:var(--accent)}
 <option value="Heavy">Heavy — built-up dirt or pet hair</option>
 <option value="Very heavy">Very heavy — heavy stains or mud</option>
 <option value="Not sure">Not sure</option>
-</select></label></div><select hidden id="qType" aria-label="Vehicle type"><option value="">Choose vehicle</option><option>Sedan / Coupe</option><option>Hatchback / Crossover</option><option>Small SUV</option><option>Midsize / Large SUV</option><option>Truck / Van</option></select><p id="quote-help">If the estimate doesn’t load, open this page in a browser with JavaScript enabled or <a href="sms:+15038409825">text 503-840-9825</a>.</p><div id="qBox" hidden><div id="qCount"></div><div id="qTrack"><div id="qFill"></div></div><h3 id="qTitle" tabindex="-1"></h3><div id="qChoices"></div><p id="qHint"></p><p id="qReview"></p><div id="instant" role="status" aria-live="polite"><b>INSTANT ESTIMATE</b><strong id="amount"></strong><div id="breakdown"></div><small id="terms"></small></div><div id="livePrice" aria-live="polite" hidden></div><div id="qNav"><button type="button" id="qBack">Back</button><button type="button" id="qNext"></button></div></div><div id="qContact" hidden><div id="qStart"><label>Name<input name="customer" required maxlength="80" autocomplete="name" placeholder="Your name"></label><label>Phone <span class="muted">(optional)</span><input name="phone" type="tel" maxlength="32" autocomplete="tel"></label><label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label><small>We’ll receive your details only if you send an appointment request.</small></div><p>Thomas will confirm your time and final price. Your appointment is pending until then.</p><div class="fields">
+</select></label></div><select hidden id="qType" aria-label="Vehicle type"><option value="">Choose vehicle</option><option>Sedan / Coupe</option><option>Hatchback / Crossover</option><option>Small SUV</option><option>Midsize / Large SUV</option><option>Truck / Van</option></select><p id="quote-help">If the estimate doesn’t load, open this page in a browser with JavaScript enabled or <a href="sms:+15038409825">text 503-840-9825</a>.</p><div id="qBox" hidden><div id="qCount"></div><div id="qTrack"><div id="qFill"></div></div><h3 id="qTitle" tabindex="-1"></h3><div id="qChoices"></div><p id="qHint"></p><p id="qReview"></p><div id="instant" role="status" aria-live="polite"><b>INSTANT ESTIMATE</b><strong id="amount"></strong><div id="breakdown"></div><small id="terms"></small></div><div id="livePrice" aria-live="polite" hidden></div><div id="qNav"><button type="button" id="qBack">Back</button><button type="button" id="qNext"></button></div></div><div id="qContact" hidden><p id="request-errors" role="alert" hidden></p><div id="qStart"><label>Name<input name="customer" required maxlength="80" autocomplete="name" placeholder="Your name"></label><label>Phone <span class="muted">(optional)</span><input name="phone" type="tel" maxlength="32" autocomplete="tel"></label><label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label><small>We’ll receive your details only if you send an appointment request.</small></div><p>Thomas will confirm your time and final price. Your appointment is pending until then.</p><div class="fields">
 
 
 
@@ -1039,4 +1074,4 @@ main .ceramic-best:hover{border-color:var(--accent)}
 </div></form></div></section>
 </main>
 <footer id="contact"><div class="wrap footer"><div><a class="brand" href="#home" aria-label="TFC Mobile Detailing home"><b>TFC<span>.</span></b><small>MOBILE<br>DETAILING</small></a><p>Eugene year-round<br>Portland metro by appointment</p></div><div><h2>Contact</h2><a href="https://www.instagram.com/TFCDetailing/" target="_blank" rel="noopener">Instagram · @TFCDetailing</a><a href="sms:+15038409825">Text · 503-840-9825</a><a href="https://ig.me/m/TFCDetailing" target="_blank" rel="noopener">Send a direct message</a><a href="#quote">Request a quote</a></div></div></footer>
-<script src="site.js?v=54425ecd05" defer></script></body></html>
+<script src="site.js?v=c8d92b1852" defer></script></body></html>
