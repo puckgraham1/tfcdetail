@@ -133,6 +133,7 @@ function updateRequiredFields() {
 function quoteChanged() {
   requestId = undefined;
   quoteCopyFallback.hidden = true;
+  document.getElementById('copy-quote-sms').href='sms:+15038409825';
   status.textContent = '';
 }
 
@@ -322,24 +323,39 @@ function quoteSmsUrl(text) {
   return `sms:+15038409825${separator}body=${encodeURIComponent(text)}`;
 }
 
-copyQuoteSms.addEventListener('click', async () => {
-  if (sendQuote.disabled || copyQuoteSms.disabled) return;
+function copyDraft(text, manual=false) {
+  function selectDraft(){
+    if(!manual)return;
+    quoteCopyText.focus();
+    quoteCopyText.select();
+    quoteCopyText.setSelectionRange(0,text.length);
+    status.textContent='Choose Copy, then paste the quote into Messages.';
+  }
+  try {
+    navigator.clipboard.writeText(text).then(()=>{
+      if(manual)status.textContent='Quote copied. Paste it into Messages and tap Send.';
+    },selectDraft);
+  } catch { selectDraft(); }
+}
+document.getElementById('copy-draft').addEventListener('click',()=>copyDraft(quoteCopyText.value,true));
+copyQuoteSms.addEventListener('click', event => {
+  if(sendQuote.disabled){event.preventDefault();return;}
   updateRequiredFields();
   updateSelection();
-  if (!form.reportValidity()) return;
+  if (!form.reportValidity()){event.preventDefault();return;}
   if(form.elements.condition.value==='Very heavy'&&!selectedPhotos.length){
+    event.preventDefault();
     photoStatus.textContent='Please add at least one vehicle photo for very heavy cleaning.';
     status.textContent=photoStatus.textContent;
     return;
   }
-
-  const text = buildQuoteText();
-  const smsUrl = quoteSmsUrl(text);
-  quoteCopyText.value = text;
-  openQuoteSms.href = smsUrl;
-  quoteCopyFallback.hidden = false;
-  status.textContent='Attach any photos in Messages and tap Send. If the draft is blank, copy the request below.';
-  window.location.href=smsUrl;
+  const text=buildQuoteText();
+  // Use the tapped link's native navigation without awaiting clipboard permissions.
+  copyQuoteSms.href=openQuoteSms.href=quoteSmsUrl(text);
+  quoteCopyText.value=text;
+  quoteCopyFallback.hidden=false;
+  status.textContent='If the draft is blank, paste your quote or use Copy quote below. Attach photos in Messages, then tap Send.';
+  copyDraft(text);
 });
 form.elements.date.min=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'});
 function completeRequest(result){
@@ -525,4 +541,47 @@ reducedMotion.addEventListener('change', syncGallery);
  }),{threshold:.06});
  document.querySelectorAll('main h2,.package-card,.review-card,.about-photo,.compare').forEach(el=>reveal.observe(el));
  }
+})();
+
+;(()=>{
+ const desktop=matchMedia('(min-width: 901px)');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const strip=document.querySelector('.make-strip');
+ const track=strip.querySelector('.make-track');
+ const list=track.querySelector('.make-list');
+ const control=strip.querySelector('.logo-control');
+ let playing=!reduced.matches, frame=0, previous=null, x=0, width=0;
+ function measure(){
+   width=list.getBoundingClientRect().width;
+   const repeat=track.children[1];
+   if(!desktop.matches||!width)return;
+   const needed=Math.max(2,Math.ceil(strip.clientWidth/width)+1);
+   while(track.children.length<needed)track.append(repeat.cloneNode(true));
+   while(track.children.length>needed)track.lastElementChild.remove();
+ }
+ function tick(now){
+   if(previous!==null&&width>0)x=(x+Math.min(now-previous,80)*width/54000)%width;
+   previous=now;
+   track.style.transform='translate3d('+-x+'px,0,0)';
+   frame=requestAnimationFrame(tick);
+ }
+ function sync(){
+   cancelAnimationFrame(frame);previous=null;
+   control.hidden=!desktop.matches;
+   control.textContent=playing?'Ⅱ':'▶';
+   control.title=playing?'Pause vehicle logos':'Play vehicle logos';
+   control.setAttribute('aria-label',control.title);
+   if(!desktop.matches){
+     while(track.children.length>2)track.lastElementChild.remove();
+     track.style.removeProperty('transform');x=0;return;
+   }
+   measure();
+   if(playing&&!document.hidden)frame=requestAnimationFrame(tick);
+ }
+ control.addEventListener('click',()=>{playing=!playing;sync()});
+ reduced.addEventListener('change',()=>{playing=!reduced.matches;sync()});
+ desktop.addEventListener('change',sync);
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('resize',measure);
+ sync();
 })();
