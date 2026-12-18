@@ -2,56 +2,12 @@ const recipient = 'tfcafarelli@gmail.com';
 const maxPhotoBytes = 3_000_000;
 const allowedImage = /\.(?:jpe?g|png|webp|hei[cf])$/i;
 const fields = [
-  ['customer', 'Name', 80], ['email', 'Email', 254], ['phone', 'Phone', 32],
-  ['location', 'City or ZIP', 80], ['vehicle', 'Vehicle', 100],
+  ['date','Preferred date',10], ['time','Preferred time (Pacific)',9], ['address','Service address',180], ['customer', 'Name', 80], ['email', 'Email', 254], ['phone', 'Phone', 32],
+  ['vehicle', 'Vehicle', 140],
   ['condition', 'Vehicle condition', 30], ['package', 'Package', 40],
   ['interior', 'Interior', 40], ['exterior', 'Exterior', 40],
   ['coating', 'Ceramic coating', 50], ['notes', 'Other details', 600]
 ];
-
-function escapeHtml(value) {
-  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-  return value.replace(/[&<>"']/g, (character) => entities[character]);
-}
-
-function formatQuoteEmail(values, addOns, photoCount) {
-  const details = { ...values, addOns: addOns.join(', '), photos: photoCount ? String(photoCount) : '' };
-  const labels = Object.fromEntries(fields.map(([key, label]) => [key, label]));
-  Object.assign(labels, { addOns: 'Add-ons', photos: 'Photos attached' });
-  const sections = [
-    ['Requested services', ['package', 'interior', 'exterior', 'coating', 'addOns']],
-    ['Vehicle', ['vehicle', 'condition']],
-    ['Customer', ['customer', 'email', 'phone', 'location']],
-    ['Additional information', ['notes', 'photos']]
-  ];
-  const groups = sections.map(([title, keys]) => [
-    title, keys.map((key) => [labels[key], details[key] || 'N/A'])
-  ]);
-
-  const text = ['TFC Mobile Detailing', 'New quote request', ...groups.map(([title, rows]) =>
-    [title, ...rows.map(([label, value]) => `${label}: ${value}`)].join('\n')
-  )].join('\n\n');
-  const content = groups.map(([title, rows]) => `
-    <h2 style="margin:24px 0 8px;font-size:18px;color:#17171c">${title}</h2>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;table-layout:fixed">
-      ${rows.map(([label, value]) => `<tr>
-        <td width="32%" valign="top" style="padding:9px 12px 9px 0;border-bottom:1px solid #e5e5e8;color:#54545d;font-size:14px">${label}</td>
-        <td valign="top" style="padding:9px 0;border-bottom:1px solid #e5e5e8;color:#17171c;font-size:15px;font-weight:${title === 'Requested services' && value !== 'N/A' ? 'bold' : 'normal'};overflow-wrap:anywhere;word-break:break-word">${escapeHtml(value).replace(/\r?\n/g, '<br>')}</td>
-      </tr>`).join('')}
-    </table>`).join('');
-  const html = `<!doctype html><html lang="en"><body style="margin:0;background:#f3f3f5;font-family:Arial,sans-serif">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:20px 8px">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff">
-        <tr><td style="padding:23px 20px;background:#16161b;color:#ffffff;border-bottom:4px solid #e94142">
-          <p style="margin:0 0 8px;font-size:14px;font-weight:bold">TFC MOBILE DETAILING</p>
-          <h1 style="margin:0;font-size:26px">New quote request</h1>
-        </td></tr>
-        <tr><td style="padding:0 20px 24px">${content}</td></tr>
-      </table>
-    </td></tr></table>
-  </body></html>`;
-  return { text, html };
-}
 
 module.exports = async function quote(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -71,11 +27,11 @@ module.exports = async function quote(req, res) {
   const values = Object.fromEntries(fields.map(([key, , limit]) => [
     key, typeof body[key] === 'string' ? body[key].trim().slice(0, limit) : ''
   ]));
-  const { customer, email, location, vehicle, condition } = values;
+  const { customer, email, vehicle, condition } = values;
   const addOns = Array.isArray(body.addOns)
-    ? ['Pet hair removal', 'Sap removal'].filter((service) => body.addOns.includes(service))
+    ? ['Pet hair removal', 'Sap removal','Stain removal','Sand removal'].filter((service) => body.addOns.includes(service))
     : [];
-  if (!customer || !location || !vehicle || !condition
+  if (!customer || !vehicle || !condition
     || !/^[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+$/.test(email)
     || (!values.interior && !values.exterior && !values.coating && !addOns.length)
     || typeof body.id !== 'string' || !/^[\da-f-]{36}$/i.test(body.id)) {
@@ -104,24 +60,44 @@ module.exports = async function quote(req, res) {
   const unavailable = { error: 'Online quote requests are temporarily unavailable. Please text 503-840-9825 or try again later.' };
   if (!apiKey || !from) return res.status(503).json(unavailable);
 
-  const content = formatQuoteEmail(values, addOns, attachments.length);
-  try {
-    const result = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': `tfc-quote/${body.id}`
-      },
-      body: JSON.stringify({
-        from, to: [recipient], reply_to: email, subject: 'New TFC detailing quote request',
-        ...content, attachments
-      }),
-      signal: AbortSignal.timeout(12000)
-    });
-    if (!result.ok) return res.status(502).json(unavailable);
-    return res.status(200).json({ ok: true });
-  } catch {
-    return res.status(502).json(unavailable);
-  }
+  const text = fields.filter(([key]) => values[key]).map(([key, label]) => `${label}: ${values[key]}`);
+  if (addOns.length) text.push(`Add-ons: ${addOns.join(', ')}`);
+const packageNames = {
+  'Mini Interior|Mini Exterior': 'Standard Detail',
+  'Full Interior|Mini Exterior': 'Interior Focused',
+  'Mini Interior|Premium Exterior': 'Exterior Focused',
+  'Full Interior|Premium Exterior': 'Full Package'
+};
+
+const rates = {'Standard Detail':189,'Interior Focused':229,'Exterior Focused':219,'Full Package':259,
+'Mini Interior':119,'Full Interior':159,'Mini Exterior':89,'Premium Exterior':119,
+'1-Year Ceramic Coating':449,'3–5 Year Ceramic Coating':649,'5–8 Year Ceramic Coating':799};
+ if(body.lead)return res.status(400).json({error:'Please submit an appointment request.'});
+ const when=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'});
+ if((!values.address||!/^\d{4}-\d\d-\d\d$/.test(values.date)||values.date<when||!['Morning','Afternoon','Night'].includes(values.time)))return res.status(400).json({error:'Check your preferred date, time and service address.'});
+ if(values.exterior==='Ceramic Coating Prep Wash'&&!['1-Year Ceramic Coating','3–5 Year Ceramic Coating','5–8 Year Ceramic Coating'].includes(values.coating))return res.status(400).json({error:'Select a ceramic coating for the included prep wash.'});
+ if(!['','Mini Interior','Full Interior'].includes(values.interior)||!['','Mini Exterior','Premium Exterior','Ceramic Coating Prep Wash'].includes(values.exterior)||!['','1-Year Ceramic Coating','3–5 Year Ceramic Coating','5–8 Year Ceramic Coating'].includes(values.coating))return res.status(400).json({error:'Check your selected services.'});
+ const detail=packageNames[values.interior+'|'+values.exterior]||values.interior||values.exterior;
+const fees={'Light':0,'Moderate':15,'Heavy':40,'Very heavy':75,'Not sure':0};
+ if(!Object.hasOwn(fees,condition))return res.status(400).json({error:'Choose a vehicle condition.'});
+ if(condition==='Very heavy'&&!attachments.length)return res.status(400).json({error:'Please include a vehicle photo.'});
+ const base=(rates[detail]||0)+(rates[values.coating]||0);
+ const sizes={'Sedan / Coupe':0,'Hatchback / Crossover':10,'Small SUV':20,'Midsize / Large SUV':30,'Truck / Van':45};
+ const type=vehicle.split(' — ')[0];
+ if(!Object.hasOwn(sizes,type))return res.status(400).json({error:'Select your vehicle type.'});
+ const price=base?base+fees[condition]+sizes[type]:0;
+ text.push(condition==='Not sure'?'Condition pending review':'Condition fee $'+fees[condition]);
+ const estimate=price?'Starting at $'+price+' before add-ons'+(condition==='Not sure'?' and condition review':''):'Photo review required';
+ text.unshift(estimate);
+ async function send(kind,payload,path=''){
+ const r=await fetch('https://api.resend.com/emails'+path,{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':'tfc-'+kind+'/'+body.id},body:path?undefined:JSON.stringify({from,...payload}),signal:AbortSignal.timeout(6500)});
+ if(!r.ok)throw Error();
+ return r.json();
+ }
+ try{
+ await send('appointment',{to:[recipient],reply_to:email,subject:'New appointment request • pending approval',text:text.join('\n'),attachments});
+ }catch{return res.status(502).json(unavailable)}
+ const result={ok:true};
+ await send('receipt',{to:[email],reply_to:recipient,subject:'TFC received your appointment request',text:'Thanks for choosing TFC Mobile Detailing! We received your request for '+values.date+' ('+values.time+', Pacific time). '+estimate+'. Your appointment is pending. Thomas will reach out to confirm the time and final price.'}).then(()=>result.confirmed=true,()=>result.confirmed=false);
+ return res.status(200).json(result);
 };
