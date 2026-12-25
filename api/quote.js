@@ -1,4 +1,4 @@
-const recipient = 'tfcafarelli@gmail.com';
+const recipient = 'tfcdetails@gmail.com';
 const maxPhotoBytes = 3_000_000;
 const allowedImage = /\.(?:jpe?g|png|webp|hei[cf])$/i;
 const fields = [

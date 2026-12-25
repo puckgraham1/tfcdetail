@@ -722,7 +722,31 @@ main .ceramic-best:hover{border-color:var(--accent)}
 #qStart{gap:0}
 #qContact input,#qContact select,#qContact textarea{font-size:16px}
 }
-</style></head>
+</style><style>
+/* Google reviews */
+.review-band .review-stars { color: #fbbc05; letter-spacing: .13em; }
+.google-mark { display:inline-block; flex:0 0 auto; width:25px; height:25px; background:#fff; border-radius:50%; padding:3px; vertical-align:middle; }
+.google-rating-panel { display:flex; justify-content:space-between; align-items:center; gap:30px; margin-top:24px; padding:clamp(20px,3vw,34px); border:1px solid #a581385c; border-radius:12px; background:linear-gradient(114deg,#e9be5a10,#21303e66 49%,#111b25); }
+.google-brand { display:flex; align-items:center; gap:10px; color:var(--white); font-size:.95rem; font-weight:700; }
+.google-brand .google-mark { width:32px; height:32px; padding:4px; }
+.google-rating-line { display:flex; align-items:center; gap:16px; margin:10px 0 2px; }
+.google-rating-line strong { font:700 clamp(36px,5vw,58px)/1 var(--heading); color:#fbbc05; }
+.google-rating-line .review-stars { font-size:clamp(19px,3vw,28px); line-height:1; white-space:nowrap; }
+.google-count { color:var(--muted); font-size:.9rem; text-decoration:none; }
+.google-count:hover,.google-all-reviews:hover { text-decoration:underline; }
+.google-review-actions { display:flex; flex-direction:column; align-items:center; gap:10px; }
+.google-review-actions .google-review-button { display:inline-flex; align-items:center; justify-content:center; gap:10px; color:#18212c; background:#faf8f5; border-color:#faf8f5; white-space:normal; }
+.google-review-actions .google-review-button:hover { background:#fbbc05; border-color:#fbbc05; color:#18212c; }
+.google-all-reviews { color:var(--muted); font-size:.9rem; font-weight:650; }
+.google-review-card .review-card-top { display:flex; justify-content:space-between; align-items:center; width:100%; }
+.google-review-card .review-card-top .google-mark { width:23px; height:23px; }
+.google-review-card figcaption span { display:block; color:var(--muted); font-size:.76rem; font-weight:500; margin-top:2px; }
+.google-review-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:20px; color:var(--muted); }
+.google-review-footer p { margin:0; }
+.google-review-footer .review-feedback { color:#fbbc05; }
+@media(max-width:650px) { .google-rating-panel { align-items:flex-start; flex-direction:column; gap:18px; } .google-review-actions { width:100%; align-items:stretch; text-align:center; } .google-review-actions .google-review-button { width:100%; } }
+</style>
+</head>
 <body id="home">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="top"><div class="wrap bar">
@@ -967,40 +991,35 @@ main .ceramic-best:hover{border-color:var(--accent)}
 <li><img src="tfc-media/a3ac54ec9aab1d.webp" alt="Honda front cabin with two-tone seats" width="640" height="496" loading="lazy" decoding="async"></li>
 </ul></div></section>
 <section class="band review-band" id="reviews" aria-labelledby="reviews-title"><div class="wrap section">
-<p class="kicker">Customer reviews</p>
+<p class="kicker">Google reviews</p>
 <h2 id="reviews-title">What customers say.</h2>
+<div class="google-rating-panel">
+<div class="google-rating-summary">
+<div class="google-brand"><svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.1v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1a12.3 12.3 0 0 1-19.1-6.5H5v5.2A20.4 20.4 0 0 0 24 44Z"/><path fill="#FBBC05" d="M11.8 27.5a12 12 0 0 1 0-7.1v-5.2H5a20 20 0 0 0 0 17.5l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.9 3.1l5.9-5.9A19.6 19.6 0 0 0 24 4 20 20 0 0 0 5 15.2l6.8 5.2A12.1 12.1 0 0 1 24 11.9Z"/></svg><span>Google reviews</span></div>
+<div class="google-rating-line"><strong>5.0</strong><span class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</span></div>
+<a class="google-count" href="https://www.google.com/maps/place/TFC+Mobile+Detailing/@44.81259,-124.1594202,8z/data=!3m1!4b1!4m6!3m5!1s0x16f71d5f130fd9b:0xe7b6d0422cf8279a!8m2!3d44.820183!4d-122.8403024!16s%2Fg%2F11_2jwws92" target="_blank" rel="noopener noreferrer">Based on 12 Google reviews</a>
+</div>
+<div class="google-review-actions"><a class="button google-review-button" href="https://g.page/r/CZon-CxC0LbnEBM/review" target="_blank" rel="noopener noreferrer"><svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.1v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1a12.3 12.3 0 0 1-19.1-6.5H5v5.2A20.4 20.4 0 0 0 24 44Z"/><path fill="#FBBC05" d="M11.8 27.5a12 12 0 0 1 0-7.1v-5.2H5a20 20 0 0 0 0 17.5l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.9 3.1l5.9-5.9A19.6 19.6 0 0 0 24 4 20 20 0 0 0 5 15.2l6.8 5.2A12.1 12.1 0 0 1 24 11.9Z"/></svg> Write a Google review <span aria-hidden="true">↗</span></a>
+<a class="google-all-reviews" href="https://www.google.com/maps/place/TFC+Mobile+Detailing/@44.81259,-124.1594202,8z/data=!3m1!4b1!4m6!3m5!1s0x16f71d5f130fd9b:0xe7b6d0422cf8279a!8m2!3d44.820183!4d-122.8403024!16s%2Fg%2F11_2jwws92" target="_blank" rel="noopener noreferrer">View all Google reviews ↗</a></div>
+</div>
 <div class="review-grid">
-<figure class="card review-card">
-<div class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
-<blockquote><p>“His attention to detail is exceptional, and it’s clear he takes great pride in his work. Every car that he has done looks fantastic, and the before-and-after results speak for themselves.”</p></blockquote>
-<figcaption>Rachel H.</figcaption>
+<figure class="card review-card google-review-card">
+<div class="review-card-top"><div class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.1v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1a12.3 12.3 0 0 1-19.1-6.5H5v5.2A20.4 20.4 0 0 0 24 44Z"/><path fill="#FBBC05" d="M11.8 27.5a12 12 0 0 1 0-7.1v-5.2H5a20 20 0 0 0 0 17.5l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.9 3.1l5.9-5.9A19.6 19.6 0 0 0 24 4 20 20 0 0 0 5 15.2l6.8 5.2A12.1 12.1 0 0 1 24 11.9Z"/></svg></div>
+<blockquote><p>“Thomas took great care of my 2 vehicles despite the weather being horrible. Super happy with the results on both exterior and interior. Would recommend!”</p></blockquote>
+<figcaption>M VV<span>Google review</span></figcaption>
 </figure>
-<figure class="card review-card">
-<div class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
-<blockquote><p>“He was very professional and communicative and her car looks almost brand new after years of neglect.”</p></blockquote>
-<figcaption>Mindy</figcaption>
+<figure class="card review-card google-review-card">
+<div class="review-card-top"><div class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.1v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1a12.3 12.3 0 0 1-19.1-6.5H5v5.2A20.4 20.4 0 0 0 24 44Z"/><path fill="#FBBC05" d="M11.8 27.5a12 12 0 0 1 0-7.1v-5.2H5a20 20 0 0 0 0 17.5l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.9 3.1l5.9-5.9A19.6 19.6 0 0 0 24 4 20 20 0 0 0 5 15.2l6.8 5.2A12.1 12.1 0 0 1 24 11.9Z"/></svg></div>
+<blockquote><p>“Amazing detailing! Very happy with the results and good communication!!”</p></blockquote>
+<figcaption>Angelica (Angelica)<span>Google review</span></figcaption>
 </figure>
-<figure class="card review-card">
-<div class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
-<blockquote><p>“Thomas detailed my car - it looks like new again!!!! Can’t recommend enough!!!”</p></blockquote>
-<figcaption>Kristen B.</figcaption>
+<figure class="card review-card google-review-card">
+<div class="review-card-top"><div class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.1v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1a12.3 12.3 0 0 1-19.1-6.5H5v5.2A20.4 20.4 0 0 0 24 44Z"/><path fill="#FBBC05" d="M11.8 27.5a12 12 0 0 1 0-7.1v-5.2H5a20 20 0 0 0 0 17.5l6.8-5.2Z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.9 3.1l5.9-5.9A19.6 19.6 0 0 0 24 4 20 20 0 0 0 5 15.2l6.8 5.2A12.1 12.1 0 0 1 24 11.9Z"/></svg></div>
+<blockquote><p>“Had an inside detail done on my Lightning, look better than new. Easy, friendly service, would definitely recommend.”</p></blockquote>
+<figcaption>David Graham<span>Google review</span></figcaption>
 </figure>
-<figure class="card review-card">
-<div class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
-<blockquote><p>“He just detailed our truck and it looks amazing!”</p></blockquote>
-<figcaption>Shannon S.</figcaption>
-</figure>
-<figure class="card review-card">
-<div class="review-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
-<blockquote><p>“Cant say enough about how great the cars look.”</p></blockquote>
-<figcaption>Jamie</figcaption>
-</figure>
-<div class="card review-invite">
-<h3>Ready for your detail?</h3>
-<a class="button" href="#quote">Get instant quote</a>
 </div>
-</div>
-<a class="review-feedback" href="https://ig.me/m/TFCDetailing" target="_blank" rel="noopener">Share feedback on Instagram</a>
+<div class="google-review-footer"><p>Already had your vehicle detailed? We'd love to hear about your experience.</p><a class="review-feedback" href="https://g.page/r/CZon-CxC0LbnEBM/review" target="_blank" rel="noopener noreferrer">Leave a review on Google ↗</a></div>
 </div></section>
 <section id="about"><div class="wrap section about-grid">
 <div class="about-photo"><img src="tfc-media/9624c763c32a63.webp" alt="Black Infiniti SUV after a TFC exterior detail" width="1206" height="1076" loading="lazy" decoding="async"></div>
@@ -1073,5 +1092,5 @@ main .ceramic-best:hover{border-color:var(--accent)}
 <noscript><p>Enable JavaScript to send a quote request, or text <a href="sms:+15038409825">503-840-9825</a>.</p></noscript>
 </div></form></div></section>
 </main>
-<footer id="contact"><div class="wrap footer"><div><a class="brand" href="#home" aria-label="TFC Mobile Detailing home"><b>TFC<span>.</span></b><small>MOBILE<br>DETAILING</small></a><p>Eugene year-round<br>Portland metro by appointment</p></div><div><h2>Contact</h2><a href="https://www.instagram.com/TFCDetailing/" target="_blank" rel="noopener">Instagram · @TFCDetailing</a><a href="sms:+15038409825">Text · 503-840-9825</a><a href="https://ig.me/m/TFCDetailing" target="_blank" rel="noopener">Send a direct message</a><a href="#quote">Request a quote</a></div></div></footer>
+<footer id="contact"><div class="wrap footer"><div><a class="brand" href="#home" aria-label="TFC Mobile Detailing home"><b>TFC<span>.</span></b><small>MOBILE<br>DETAILING</small></a><p>Eugene year-round<br>Portland metro by appointment</p></div><div><h2>Contact</h2><a href="https://www.instagram.com/TFCDetailing/" target="_blank" rel="noopener">Instagram · @TFCDetailing</a><a href="sms:+15038409825">Text · 503-840-9825</a><a href="mailto:tfcdetails@gmail.com">Email · tfcdetails@gmail.com</a><a href="https://ig.me/m/TFCDetailing" target="_blank" rel="noopener">Send a direct message</a><a href="#quote">Request a quote</a></div></div></footer>
 <script src="site.js?v=c8d92b1852" defer></script></body></html>
